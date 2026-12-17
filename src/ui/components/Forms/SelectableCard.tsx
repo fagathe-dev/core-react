@@ -37,7 +37,7 @@ export const SelectableCard = forwardRef<HTMLInputElement, SelectableCardProps>(
             {description && <span>{description}</span>}
           </CardText>
           <Check aria-hidden="true">
-            <Icon name="check-circle" size={22} />
+            <Icon name="check" size={20} />
           </Check>
         </CardLabel>
       </Root>
@@ -84,7 +84,7 @@ const CardLabel = styled.label`
   padding: ${({ theme }) => theme.spacing[4]};
   border-radius: ${({ theme }) => theme.radii.md};
   background-color: ${({ theme }) => theme.colors.background.surface};
-  box-shadow: inset 0 0 0 2px ${({ theme }) => theme.colors.border.default};
+  box-shadow: inset 0 0 0 2px ${({ theme }) => theme.colors.border.hover};
   color: ${({ theme }) => theme.colors.text.body};
   cursor: pointer;
   transition:

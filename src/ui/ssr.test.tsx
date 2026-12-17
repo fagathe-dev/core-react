@@ -9,6 +9,7 @@ import { Icon } from 'core-react/icons';
 import { createAppTheme, GATHER_ROLES, ThemeScript } from 'core-react/theme';
 import {
   Alert,
+  Autocomplete,
   Avatar,
   Badge,
   Breadcrumb,
@@ -16,6 +17,7 @@ import {
   Card,
   GlobalStyle,
   MarkdownViewer,
+  MultiAutocomplete,
   SkeletonGroup,
   SkeletonText,
   TextField,
@@ -43,6 +45,18 @@ describe('rendu serveur (Node, sans DOM)', () => {
               <Button href="/posts">Articles</Button>
               <Alert variant="info">Info</Alert>
               <TextField label="Titre" value="" onChange={() => undefined} />
+              <Autocomplete
+                label="Ville"
+                options={[{ value: 'paris', label: 'Paris' }]}
+                value={null}
+                onChange={() => undefined}
+              />
+              <MultiAutocomplete
+                label="Tags"
+                options={[]}
+                value={[{ value: 'photo', label: 'Photographie' }]}
+                onChange={() => undefined}
+              />
               <MarkdownViewer>{'**Bonjour** <script>alert(1)</script>'}</MarkdownViewer>
               <BlockList
                 registry={CMS_BLOCK_REGISTRY}
@@ -64,6 +78,8 @@ describe('rendu serveur (Node, sans DOM)', () => {
     expect(html).toContain('<strong>Bonjour</strong>');
     expect(html).not.toContain('<script>alert');
     expect(html).toContain('<path d="');
+    expect(html).toContain('role="combobox"');
+    expect(html).toContain('Photographie');
     expect(css).toContain('--ds-color-primary-base');
   });
 });

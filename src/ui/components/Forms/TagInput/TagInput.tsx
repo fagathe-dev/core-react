@@ -1,11 +1,6 @@
-// frontend/src/ui/components/Forms/TagInput/TagInput.tsx
-import { Badge } from '../../Base/Badge';
-import { Icon } from 'core-react/icons';
+import { useTheme } from 'styled-components';
 import type { BaseComponentProps } from '../../../types';
-import React, { useState } from 'react';
-import { styled, useTheme } from 'styled-components';
-import { HelperText } from '../HelperText';
-import { Label } from '../Label';
+import { MultiAutocomplete, type AutocompleteOption } from '../Autocomplete';
 
 export interface TagOption {
   id: string;
@@ -13,7 +8,7 @@ export interface TagOption {
   color?: string; // Hexcode ex: '#3b82f6'
 }
 
-export interface TagInputProps extends BaseComponentProps {
+export interface TagInputProps extends Omit<BaseComponentProps, 'children' | 'as'> {
   label?: string;
   value: TagOption[];
   onChange: (tags: TagOption[]) => void;
@@ -24,80 +19,13 @@ export interface TagInputProps extends BaseComponentProps {
   hint?: string;
 }
 
-const InputBox = styled.div<{ $hasError: boolean }>`
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: ${({ theme }) => theme.spacing[1.5]};
-  padding: ${({ theme }) => `${theme.spacing[1.5]} ${theme.spacing[2.5]}`};
-  min-height: 40px;
-  background-color: ${({ theme }) => theme.colors.background.surface};
-  border: 1px solid
-    ${({ $hasError, theme }) => ($hasError ? theme.colors.danger.base : theme.colors.border.default)};
-  border-radius: ${({ theme }) => theme.radii.base};
+const toOption = ({ id, label, color }: TagOption): AutocompleteOption => ({ value: id, label, color });
 
-  &:focus-within {
-    border-color: ${({ theme }) => theme.colors.primary.base};
-    box-shadow: 0 0 0 3px ${({ theme }) => theme.borders.focusRing.color};
-  }
-`;
-
-const BareInput = styled.input`
-  flex: 1;
-  min-width: 120px;
-  border: none;
-  outline: none;
-  background: transparent;
-  font-family: inherit;
-  font-size: ${({ theme }) => theme.typography.sizes.sm};
-  color: ${({ theme }) => theme.colors.text.body};
-`;
-
-const RemoveBtn = styled.button`
-  display: inline-flex;
-  border: none;
-  background: transparent;
-  color: inherit;
-  padding: 0;
-  cursor: pointer;
-  opacity: 0.7;
-  &:hover {
-    opacity: 1;
-  }
-`;
-
-const SuggestionsList = styled.ul`
-  margin: ${({ theme }) => theme.spacing[1]} 0 0 0;
-  padding: ${({ theme }) => theme.spacing[1]};
-  list-style: none;
-  background-color: ${({ theme }) => theme.colors.background.surface};
-  border: 1px solid ${({ theme }) => theme.colors.border.default};
-  border-radius: ${({ theme }) => theme.radii.base};
-  box-shadow: ${({ theme }) => theme.shadows.sm};
-  max-height: 160px;
-  overflow-y: auto;
-`;
-
-const SuggestionItem = styled.li`
-  display: flex;
-  align-items: center;
-  gap: ${({ theme }) => theme.spacing[2]};
-  padding: ${({ theme }) => `${theme.spacing[1.5]} ${theme.spacing[2]}`};
-  font-size: ${({ theme }) => theme.typography.sizes.sm};
-  border-radius: ${({ theme }) => theme.radii.sm};
-  cursor: pointer;
-  &:hover {
-    background-color: ${({ theme }) => theme.colors.background.surfaceHover};
-  }
-`;
-
-const ColorDot = styled.span<{ $color: string }>`
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background-color: ${({ $color }) => $color};
-`;
-
+/**
+ * Sélecteur de tags historique (base, CMS, open-flow) : API inchangée, rendu et comportement de
+ * `MultiAutocomplete` (anneau de focus unique, cases à cocher dans le menu, croix à zone élargie).
+ * Pour un nouveau champ, utiliser directement `MultiAutocomplete`.
+ */
 export const TagInput = ({
   label,
   value,
@@ -107,76 +35,39 @@ export const TagInput = ({
   allowCreate = true,
   error,
   hint,
-  ...rest
+  id,
+  className,
+  style,
 }: TagInputProps) => {
   const theme = useTheme();
-  const [query, setQuery] = useState('');
-
-  const availableSuggestions = suggestions.filter(
-    (s) => !value.some((v) => v.id === s.id) && s.label.toLowerCase().includes(query.toLowerCase()),
-  );
-
-  const addTag = (tag: TagOption) => {
-    onChange([...value, tag]);
-    setQuery('');
-  };
-
-  const removeTag = (id: string) => {
-    onChange(value.filter((t) => t.id !== id));
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter' && query.trim()) {
-      e.preventDefault();
-      const existing = availableSuggestions[0];
-      if (existing) {
-        addTag(existing);
-      } else if (allowCreate) {
-        addTag({
-          id: query.trim().toLowerCase(),
-          label: query.trim(),
-          color: theme.colors.primary.scale[500],
-        });
-      }
-    } else if (e.key === 'Backspace' && !query && value.length > 0) {
-      const lastTag = value[value.length - 1];
-      if (lastTag) {
-        removeTag(lastTag.id);
-      }
-    }
-  };
+  const known = new Map([...suggestions, ...value].map((tag) => [tag.id, tag]));
 
   return (
-    <div {...rest}>
-      {label && <Label>{label}</Label>}
-      <InputBox $hasError={Boolean(error)}>
-        {value.map((tag) => (
-          <Badge key={tag.id} $pill $color={tag.color} $variant="primary">
-            {tag.label}
-            <RemoveBtn type="button" onClick={() => removeTag(tag.id)} aria-label={`Retirer ${tag.label}`}>
-              <Icon name="close" size={12} />
-            </RemoveBtn>
-          </Badge>
-        ))}
-        <BareInput
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={handleKeyDown}
-          placeholder={value.length === 0 ? placeholder : ''}
-        />
-      </InputBox>
-      {query && availableSuggestions.length > 0 && (
-        <SuggestionsList>
-          {availableSuggestions.map((s) => (
-            <SuggestionItem key={s.id} onClick={() => addTag(s)}>
-              {s.color && <ColorDot $color={s.color} />}
-              <span>{s.label}</span>
-            </SuggestionItem>
-          ))}
-        </SuggestionsList>
-      )}
-      {error && <HelperText $state="invalid">{error}</HelperText>}
-      {!error && hint && <HelperText>{hint}</HelperText>}
-    </div>
+    <MultiAutocomplete
+      id={id}
+      className={className}
+      // Pas de marge basse : le TagInput historique n'en avait pas
+      style={{ marginBottom: 0, ...style }}
+      label={label}
+      hint={hint}
+      error={error}
+      placeholder={placeholder}
+      options={suggestions.map(toOption)}
+      value={value.map(toOption)}
+      allowFreeValue={allowCreate}
+      createOption={(text) => ({
+        value: text.toLowerCase(),
+        label: text,
+        color: theme.colors.primary.scale[500],
+      })}
+      onChange={(next) =>
+        onChange(
+          next.map(
+            (option) =>
+              known.get(option.value) ?? { id: option.value, label: option.label, color: option.color },
+          ),
+        )
+      }
+    />
   );
 };

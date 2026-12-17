@@ -1,3 +1,4 @@
+export * from './Autocomplete';
 export * from './Checkbox';
 export * from './Fields';
 export * from './FileDropzone';
@@ -9,6 +10,7 @@ export * from './Label';
 export * from './MarkdownEditor';
 export * from './Radio';
 export * from './Select';
+export * from './SelectableCard';
 export * from './Slider';
 export * from './TagInput';
 export * from './Textarea';

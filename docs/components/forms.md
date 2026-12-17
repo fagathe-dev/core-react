@@ -78,7 +78,9 @@ export const SlugField = () => (
 
 ### 3.2. TagInput (Sélecteur de tags avec pastilles colorées)
 
-Champ multi-sélection permettant d'associer des tags configurables avec pastille de couleur (`Badge` pill). Supporte l'autocomplétion via `suggestions`, l'ajout à la volée avec la touche `Enter` (`allowCreate`) et la suppression du dernier tag avec `Backspace`.
+> Champs d'autocomplétion (`Autocomplete` : saisie libre ou choix obligatoire, `MultiAutocomplete` : pastilles) : voir [autocomplete.md](autocomplete.md). `TagInput` repose désormais sur `MultiAutocomplete` (même rendu, même clavier) et garde l'API ci-dessous.
+
+Champ multi-sélection permettant d'associer des tags configurables avec pastille de couleur. Supporte l'autocomplétion via `suggestions`, l'ajout à la volée avec la touche `Enter` (`allowCreate`) et la suppression du dernier tag avec `Backspace`.
 
 #### Type `TagOption`
 ```ts
@@ -119,6 +121,26 @@ export const PostTagsSelector = () => {
     <TagInput hint="Appuyez sur Entrée pour valider un tag." label="Tags de l'article" onChange="{setSelectedTags}" suggestions="{AVAILABLE_TAGS}" value="{selectedTags}"/>
   );
 };
+```
+
+### 3.2 bis. SelectableCard (carte sélectionnable)
+
+Bouton radio (`type="radio"`, défaut : un seul choix par `name`) ou case à cocher (`type="checkbox"`) natifs, masqués visuellement : la carte entière est le libellé (clavier, groupe radio, `FormData` natifs). Sélectionnée : fond `primary.subtle`, bordure `primary`, coche animée. Équivalent Design System : `.form-selectable-card` (page `forms/custom-choices`). Stories : **Forms › Selectable cards**.
+
+| Prop | Type | Rôle |
+| :--- | :--- | :--- |
+| `type` | `'radio' \| 'checkbox'` | Choix unique (défaut) ou multiple. |
+| `title` / `description` | `ReactNode` | Titre en gras et précision en texte secondaire. |
+| `icon` | `string` | Icône MDI à gauche. |
+| `name`, `value`, `checked`, `defaultChecked`, `disabled`, `onChange`… | attributs `<input>` | Transmis à l'input natif (`ref` comprise). |
+
+```tsx
+<fieldset>
+  <legend>Formule</legend>
+  <SelectableCard name="plan" value="basic" title="Plan Basic" description="Idéal pour démarrer" defaultChecked />
+  <SelectableCard name="plan" value="pro" title="Plan Pro" description="Pour les équipes" />
+</fieldset>
+<SelectableCard type="checkbox" name="stack[]" value="ts" title="TypeScript" icon="code-tags" />
 ```
 
 ### 3.3. FileDropzone (Téléversement Drag & Drop)

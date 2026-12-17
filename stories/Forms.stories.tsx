@@ -14,6 +14,7 @@ import {
   MarkdownEditor,
   Radio,
   Select,
+  SelectableCard,
   SliderField,
   TagInput,
   type TagOption,
@@ -118,53 +119,123 @@ export const Groups: Story = {
   ),
 };
 
-/** Curseur : réponse vide au départ, puis valeur mise en évidence (« 8/10 »), libellés d'extrémités. */
-export const Range: Story = {
-  render: () => {
-    const RangeDemo = () => {
-      const [score, setScore] = useState<number | null>(null);
-      const [volume, setVolume] = useState<number | null>(40);
-      return (
-        <div style={{ maxWidth: 560 }}>
-          <SliderField
-            label="Recommanderiez-vous ce service à votre entourage ?"
-            hint="0 = Pas du tout · 10 = Tout à fait"
-            value={score}
-            onChange={setScore}
-            min={0}
-            max={10}
-            minLabel="Pas du tout"
-            maxLabel="Absolument"
-            showValue
-            formatValue={(v) => `${v}/10`}
-          />
-          <SliderField
-            label="Volume"
-            value={volume}
-            onChange={setVolume}
-            step={5}
-            formatValue={(v) => `${v} %`}
-            showValue
-          />
-          <SliderField
-            label="Note obligatoire"
-            value={null}
-            onChange={() => undefined}
-            error="Cette question est obligatoire."
-          />
-        </div>
-      );
-    };
-    return <RangeDemo />;
-  },
+/** Cartes sélectionnables à choix unique : radios natifs (même 
+ame), la carte entière est le libellé. */
+export const SelectableCardsRadio: Story = {
+  name: 'Selectable cards (choix unique)',
+  render: () => (
+    <Flex
+      as="fieldset"
+      $direction="column"
+      $gap="0.75rem"
+      style={{ maxWidth: 560, border: 0, padding: 0, margin: 0 }}
+    >
+      <legend style={{ marginBottom: '0.5rem', fontWeight: 600 }}>Formule</legend>
+      <SelectableCard
+        name="plan"
+        value="basic"
+        title="Plan Basic"
+        description="Idéal pour démarrer"
+        defaultChecked
+      />
+      <SelectableCard name="plan" value="pro" title="Plan Pro" description="Pour les équipes" />
+      <SelectableCard
+        name="plan"
+        value="enterprise"
+        title="Plan Entreprise"
+        description="Sur devis (indisponible)"
+        disabled
+      />
+    </Flex>
+  ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const slider = canvas.getByRole('slider', { name: /Recommanderiez-vous/ });
-    await expect(slider).toHaveAttribute('aria-valuetext', 'Déplacez le curseur');
-    fireEvent.change(slider, { target: { value: '8' } });
-    await expect(canvas.getByText('8/10')).toBeInTheDocument();
+    await userEvent.click(canvas.getByText('Plan Pro'));
+    await expect(canvas.getByRole('radio', { name: /Plan Pro/ })).toBeChecked();
+    await expect(canvas.getByRole('radio', { name: /Plan Basic/ })).not.toBeChecked();
+    await expect(canvas.getByRole('radio', { name: /Plan Entreprise/ })).toBeDisabled();
   },
 };
+
+/** Cartes sélectionnables à choix multiple : cases à cocher natives, avec icône, en ligne. */
+export const SelectableCardsCheckbox: Story = {
+  name: 'Selectable cards (choix multiple)',
+  render: () => (
+    <Flex as="fieldset" $gap="0.75rem" $wrap="wrap" style={{ border: 0, padding: 0, margin: 0 }}>
+      <legend style={{ marginBottom: '0.5rem', fontWeight: 600 }}>Technologies</legend>
+      {[
+        { value: 'ts', title: 'TypeScript', icon: 'code-tags', checked: true },
+        { value: 'php', title: 'PHP', icon: 'format-list-bulleted', checked: false },
+        { value: 'scss', title: 'SCSS', icon: 'palette-outline', checked: true },
+      ].map((tech) => (
+        <div key={tech.value} style={{ flex: '1 1 10rem' }}>
+          <SelectableCard
+            type="checkbox"
+            name="stack[]"
+            value={tech.value}
+            title={tech.title}
+            icon={tech.icon}
+            defaultChecked={tech.checked}
+          />
+        </div>
+      ))}
+    </Flex>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByText('PHP'));
+    await expect(canvas.getByRole('checkbox', { name: /PHP/ })).toBeChecked();
+    await expect(canvas.getByRole('checkbox', { name: /TypeScript/ })).toBeChecked();
+  },
+};
+
+/** Curseur : réponse vide au départ, puis valeur mise en évidence (« 8/10 »), libellés d'extrémités. */ export const Range: Story =
+  {
+    render: () => {
+      const RangeDemo = () => {
+        const [score, setScore] = useState<number | null>(null);
+        const [volume, setVolume] = useState<number | null>(40);
+        return (
+          <div style={{ maxWidth: 560 }}>
+            <SliderField
+              label="Recommanderiez-vous ce service à votre entourage ?"
+              hint="0 = Pas du tout · 10 = Tout à fait"
+              value={score}
+              onChange={setScore}
+              min={0}
+              max={10}
+              minLabel="Pas du tout"
+              maxLabel="Absolument"
+              showValue
+              formatValue={(v) => `${v}/10`}
+            />
+            <SliderField
+              label="Volume"
+              value={volume}
+              onChange={setVolume}
+              step={5}
+              formatValue={(v) => `${v} %`}
+              showValue
+            />
+            <SliderField
+              label="Note obligatoire"
+              value={null}
+              onChange={() => undefined}
+              error="Cette question est obligatoire."
+            />
+          </div>
+        );
+      };
+      return <RangeDemo />;
+    },
+    play: async ({ canvasElement }) => {
+      const canvas = within(canvasElement);
+      const slider = canvas.getByRole('slider', { name: /Recommanderiez-vous/ });
+      await expect(slider).toHaveAttribute('aria-valuetext', 'Déplacez le curseur');
+      fireEvent.change(slider, { target: { value: '8' } });
+      await expect(canvas.getByText('8/10')).toBeInTheDocument();
+    },
+  };
 
 export const Dropzone: Story = {
   render: () => (
